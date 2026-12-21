@@ -3,7 +3,7 @@
 [![CI](https://github.com/iumalabs/sharesecret/actions/workflows/ci.yml/badge.svg)](https://github.com/iumalabs/sharesecret/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/iumalabs/sharesecret/actions/workflows/codeql.yml/badge.svg)](https://github.com/iumalabs/sharesecret/actions/workflows/codeql.yml)
 [![Release](https://img.shields.io/github/v/release/iumalabs/sharesecret)](https://github.com/iumalabs/sharesecret/releases)
-[![License: MIT](https://img.shields.io/github/license/iumalabs/sharesecret)](LICENSE)
+[![License: AGPL v3](https://img.shields.io/github/license/iumalabs/sharesecret)](LICENSE)
 [![Open issues](https://img.shields.io/github/issues/iumalabs/sharesecret)](https://github.com/iumalabs/sharesecret/issues)
 [![Last commit](https://img.shields.io/github/last-commit/iumalabs/sharesecret)](https://github.com/iumalabs/sharesecret/commits/main)
 
@@ -62,4 +62,4 @@ See [SECURITY.md](SECURITY.md) for the threat model and how to report vulnerabil
 
 ## License
 
-[MIT](LICENSE)
+[GNU Affero General Public License v3.0](LICENSE)
