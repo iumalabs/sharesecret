@@ -17,7 +17,7 @@
     "@vitejs/plugin-react": "npm:@vitejs/plugin-react@^5.0.4",
     "jsqr": "npm:jsqr@^1.4.0",
     "nyc": "npm:nyc@^17.1.0",
-    "typescript": "npm:typescript@5.9.3",
+    "typescript": "npm:typescript@7.1.2",
     "vite": "npm:vite@^7.1.12",
     "vite-plugin-istanbul": "npm:vite-plugin-istanbul@^7.1.0",
     "vitest": "npm:vitest@^4.1.10",
