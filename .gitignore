@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .wrangler/
+.cloudflare/
 .vite/
 worker-configuration.d.ts
 .dev.vars

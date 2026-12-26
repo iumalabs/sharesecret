@@ -15,7 +15,7 @@ import istanbulPkg from "vite-plugin-istanbul";
 const istanbul = istanbulPkg as unknown as (opts?: Record<string, unknown>) => PluginOption;
 
 // This config file lives in src/react-app/, but Vite's project root stays
-// the repo root (where index.html and wrangler.jsonc live) -- root and
+// the repo root (where index.html and cloudflare.config.ts live) -- root and
 // config-file location are independent Vite concepts.
 const repoRoot = path.resolve(fileURLToPath(new URL(".", import.meta.url)), "../..");
 

@@ -19,7 +19,7 @@ export default {
   // D1Store.load() already lazily deletes an expired row the moment
   // something tries to read it, but nothing ever reads most expired
   // secrets -- this cron sweeps those up so they don't sit in the database
-  // forever. See wrangler.jsonc `triggers.crons`.
+  // forever. See cloudflare.config.ts `worker.triggers`.
   async scheduled(_event: ScheduledController, env: Env): Promise<void> {
     const deleted = await new D1Store(env.DB).purgeExpired();
     if (deleted > 0) console.log(`cron cleanup: purged ${deleted} expired secret(s)`);

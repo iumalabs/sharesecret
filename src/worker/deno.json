@@ -5,6 +5,6 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "types": ["../../worker-configuration.d.ts", "npm:@cloudflare/vitest-pool-workers/types"]
+    "types": ["../../.cloudflare/types/index.d.ts", "npm:@cloudflare/vitest-plugin/types"]
   }
 }

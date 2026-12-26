@@ -10,7 +10,7 @@ export default defineConfig({
   // Capped rather than left at Playwright's default (half the machine's
   // cores): each worker drives a full Chromium instance rendering a
   // backdrop-filter-heavy UI, and this repo is routinely run alongside other
-  // dev tooling (wrangler dev/tail, other projects' workers, editors). High
+  // dev tooling (cf dev, other projects' workers, editors). High
   // worker counts were observed to starve individual pages under real-world
   // contention, producing spurious client-side timeouts unrelated to the
   // app itself.
