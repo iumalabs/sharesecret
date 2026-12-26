@@ -7,7 +7,7 @@
     "react-dom": "npm:react-dom@^19.2.8",
     "react-dom/client": "npm:react-dom@^19.2.8/client",
     "@axe-core/playwright": "npm:@axe-core/playwright@^4.12.1",
-    "@cloudflare/vite-plugin": "npm:@cloudflare/vite-plugin@^1.50.0",
+    "@cloudflare/vite-plugin": "npm:@cloudflare/vite-plugin@^2.2.0",
     "@cloudflare/vitest-pool-workers": "npm:@cloudflare/vitest-pool-workers@^0.20.1",
     "@playwright/test": "npm:@playwright/test@^1.62.1",
     "@types/node": "npm:@types/node@^24.13.3",
