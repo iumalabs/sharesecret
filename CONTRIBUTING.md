@@ -8,15 +8,12 @@
 - **API:** [Hono](https://hono.dev/), TypeScript.
 - **UI:** React 19 + Vite.
 - **Storage:** Cloudflare D1 (SQLite).
-- **Build & tooling:** [Deno](https://deno.com/) — `deno.json` is the only manifest (no
-  `package.json`/`package-lock.json`, no `tsconfig.json`). All dependencies are npm packages, resolved via Deno's `npm:`
-  specifiers and `deno.lock`; every `deno task` below just runs the same underlying tool (Vite, Wrangler, Vitest,
-  Playwright) through Deno instead of Node. `nodeModulesDir: "auto"` in `deno.json` still materializes a local
-  `node_modules/` (gitignored) since these tools assume Node-style resolution -- Deno itself only replaces the package
-  manager and task runner here, not the build stack.
+- **Build & tooling** — Deno 2 manages dependencies, the lockfile and tasks. Install Node.js 24 as well. The Vite and
+  `cf` tasks run their locally installed CLIs under Node for native modules and TypeScript config loading. No global CLI
+  installation is needed.
 - **Type checking:** `deno check` instead of `tsc`, via a
   [Deno workspace](https://docs.deno.com/runtime/fundamentals/workspaces/) with two members -- `src/worker/deno.json`
-  (no DOM lib; `types` points at `worker-configuration.d.ts` + `@cloudflare/vitest-pool-workers/types`) and
+  (no DOM lib; `types` points at `.cloudflare/types/index.d.ts` + `@cloudflare/vitest-plugin/types`) and
   `src/react-app/deno.json` (DOM + `jsx: react-jsx`). The split matters, not just for tidiness: it's what keeps
   browser-only globals (`window`, `document`, `localStorage`) out of Worker code at typecheck time, and Worker-only
   ambient types out of the React app. Verified with a negative-control check before relying on it (a deliberate
@@ -35,39 +32,38 @@
   tradeoff, not an oversight: `exhaustive-deps` caught a real stale-closure bug earlier in this project, and there's
   currently no Deno-native substitute for it -- extra care (or manual review) on `useEffect` dependency arrays is
   warranted until/unless that changes.
-- **`vite.config.ts` lives in `src/react-app/`**, not the repo root -- but Vite's project `root` still points at the
-  repo root (where `index.html` and `wrangler.jsonc` live), via an explicit `root` option inside that config file.
-  Config-file _location_ and Vite's `root` _option_ are independent; conflating them -- setting the `root` option itself
-  to `src/react-app` instead of just moving the config file there -- breaks `@cloudflare/vite-plugin`'s `wrangler.jsonc`
-  auto-detection and produces an assets-only worker bundle, which was hit and understood earlier in this project's
-  history. Every `deno task` that invokes Vite (`dev`, `build`, `preview`) passes
-  `--config src/react-app/vite.config.ts` explicitly; you don't need to think about this unless you're adding a new Vite
-  invocation somewhere.
+- Vite loads `src/react-app/vite.config.ts` with the native config loader. Keep the project root at the repository root
+  so Vite and Vitest use the same `cloudflare.config.ts` for the Worker and its bindings.
 
 ## Setup
 
 ```bash
 deno install
-cp .env.example .dev.vars   # or: deno task gen-dev-vars
-wrangler d1 create sharesecret-db   # first time only; paste the returned database_id into wrangler.jsonc
+deno task gen-dev-vars
+deno task cf-typegen
 deno task db:migrate:local
 deno task dev
 ```
 
+The local migration and development server share `.cloudflare/state`. After upgrading, run the local migration again to
+initialize the new local database. The previous local database stays in `.wrangler/state`. The D1 tasks read the
+database ID from `cloudflare.config.ts` and use the SQL files in `migrations/`.
+
 ## Scripts
 
-| Command                             | Purpose                                                                         |
-| ----------------------------------- | ------------------------------------------------------------------------------- |
-| `deno task dev`                     | Vite dev server (Worker + React, hot reload)                                    |
-| `deno task build`                   | Production build (`dist/client` + Worker bundle)                                |
-| `deno task deploy`                  | Build and `wrangler deploy` -- see Deployment below before running this         |
-| `deno task lint` / `lint:fix`       | `deno lint`                                                                     |
-| `deno task format` / `format:check` | `deno fmt`                                                                      |
-| `deno task typecheck`               | `deno check` for both the Worker and the React app (see Type checking above)    |
-| `deno task test`                    | Vitest (`@cloudflare/vitest-pool-workers`, runs against a real Workers runtime) |
-| `deno task test:e2e`                | Playwright end-to-end suite (`e2e/`), against a real local dev server           |
-| `deno task test:e2e:ui`             | Same, in Playwright's interactive UI mode                                       |
-| `deno task cf-typegen`              | Regenerate `worker-configuration.d.ts` from `wrangler.jsonc` bindings           |
+| Command                             | Purpose                                                                        |
+| ----------------------------------- | ------------------------------------------------------------------------------ |
+| `deno task dev`                     | Vite dev server (Worker + React, hot reload)                                   |
+| `deno task build`                   | Build the Worker and SPA into `.cloudflare/output`                             |
+| `deno task deploy:check`            | Check existing build output with `cf deploy --prebuilt --dry-run`              |
+| `deno task deploy`                  | Build and run `cf deploy --prebuilt` in production CI                          |
+| `deno task lint` / `lint:fix`       | `deno lint`                                                                    |
+| `deno task format` / `format:check` | `deno fmt`                                                                     |
+| `deno task typecheck`               | `deno check` for both the Worker and the React app (see Type checking above)   |
+| `deno task test`                    | Vitest (`@cloudflare/vitest-plugin`, runs against a real Workers runtime)      |
+| `deno task test:e2e`                | Playwright end-to-end suite (`e2e/`), against a real local dev server          |
+| `deno task test:e2e:ui`             | Same, in Playwright's interactive UI mode                                      |
+| `deno task cf-typegen`              | Regenerate `.cloudflare/types/index.d.ts` from `cloudflare.config.ts` bindings |
 
 ## End-to-end tests
 
@@ -96,19 +92,16 @@ assertions once the underlying issue is fixed.
   `gitleaks/gitleaks-action` isn't run in CI (it requires a paid license for org-owned repos); run
   [gitleaks](https://github.com/gitleaks/gitleaks) locally before pushing if you want that check --
   `gitleaks detect --source . --redact -v`.
-- Note: `deno task build` copies `.dev.vars` into `dist/sharesecret/` (this is `@cloudflare/vite-plugin` behavior, so
-  `vite preview` can run against a Worker locally). `dist/` is gitignored, but don't manually publish or archive the
-  `dist/` directory anywhere it could leak your local `.dev.vars`.
+- Keep generated output and local state under `.cloudflare/` out of source control.
 - Security-relevant changes (crypto, PIN handling, storage, headers) should call out the reasoning in the PR
   description, not just the diff.
 
 ## Deployment
 
 Production only ever deploys through the `deploy` job in `.github/workflows/ci.yml` -- it runs
-`deno task
-db:migrate:remote` then `deno task deploy` (build + `wrangler deploy`) against `sharesecret.iuma.dev`, gated
-behind every other CI job (lint, typecheck, test, e2e, build) passing, and only on a push to `main`. Merging a PR to
-`main` _is_ the deploy step; there's no separate manual trigger, and running `deno task deploy` from a local machine
+`deno task db:migrate:remote` then `deno task deploy` (build + `cf deploy --prebuilt`) against `sharesecret.iuma.dev`,
+gated behind every other CI job (lint, typecheck, test, e2e, build) passing, and only on a push to `main`. Merging a PR
+to `main` _is_ the deploy step; there's no separate manual trigger, and running `deno task deploy` from a local machine
 against production is not part of the intended workflow.
 
 The `deploy` job needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` configured as repository secrets (Settings →
