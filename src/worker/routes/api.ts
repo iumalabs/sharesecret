@@ -130,7 +130,9 @@ api.post("/message/:id/reveal", rateLimit("RATE_LIMITER_REVEAL"), async (c) => {
     const errors = await store.incrementErrors(id);
     if (errors >= PIN_ATTEMPTS) {
       await store.remove(id);
-      return c.json({ error: "Too many incorrect attempts, secret has been destroyed" }, 403);
+      // The explicit 0 is what tells the client this 403 is final, as opposed
+      // to one produced by something in front of the Worker.
+      return c.json({ error: "Too many incorrect attempts, secret has been destroyed", attemptsRemaining: 0 }, 403);
     }
     return c.json({ error: "Incorrect PIN", attemptsRemaining: PIN_ATTEMPTS - errors }, 403);
   }
