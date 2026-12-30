@@ -2,15 +2,15 @@
   "version": "5",
   "specifiers": {
     "npm:@axe-core/playwright@^4.14.1": "4.14.1_playwright-core@1.62.1",
-    "npm:@cloudflare/vite-plugin@^2.2.0": "2.2.3_vite@8.4.6__@types+node@24.13.3__esbuild@0.28.2",
-    "npm:@cloudflare/vitest-plugin@*": "1.13.2_vitest@4.1.10__@types+node@24.13.3__vite@8.4.6___@types+node@24.13.3___esbuild@0.28.1__esbuild@0.28.1",
-    "npm:@cloudflare/vitest-plugin@^1.13.2": "1.13.2_vitest@4.1.10__@types+node@24.13.3__vite@8.4.6___@types+node@24.13.3___esbuild@0.28.1__esbuild@0.28.1",
+    "npm:@cloudflare/vite-plugin@^2.2.0": "2.2.3_vite@8.4.6__@types+node@26.6.12_@types+node@26.6.12",
+    "npm:@cloudflare/vitest-plugin@*": "1.13.2_vitest@4.1.10__@types+node@26.6.12__vite@8.4.6___@types+node@26.6.12_@types+node@26.6.12",
+    "npm:@cloudflare/vitest-plugin@^1.13.2": "1.13.2_vitest@4.1.10__@types+node@26.6.12__vite@8.4.6___@types+node@26.6.12_@types+node@26.6.12",
     "npm:@playwright/test@^1.66.1": "1.66.1",
-    "npm:@types/node@^24.13.3": "24.13.3",
+    "npm:@types/node@^26.6.12": "26.6.12",
     "npm:@types/qrcode@^1.5.6": "1.5.6",
     "npm:@types/react-dom@^19.3.0": "19.3.0_@types+react@19.3.4",
     "npm:@types/react@^19.3.4": "19.3.4",
-    "npm:@vitejs/plugin-react@^6.3.1": "6.4.0_vite@8.4.6__@types+node@24.13.3__esbuild@0.28.1_@types+node@24.13.3",
+    "npm:@vitejs/plugin-react@^6.3.1": "6.4.0_vite@8.4.6__@types+node@26.6.12_@types+node@26.6.12",
     "npm:cf@*": "1.4.0",
     "npm:cf@^1.4.0": "1.4.0",
     "npm:hono@^4.13.0": "4.13.0",
@@ -21,11 +21,11 @@
     "npm:react-dom@^19.3.1": "19.3.1_react@19.3.1",
     "npm:react@^19.3.1": "19.3.1",
     "npm:typescript@7.1.2": "7.1.2",
-    "npm:vite-plugin-istanbul@^9.0.1": "9.0.1_vite@8.4.6__@types+node@24.13.3__esbuild@0.28.1_@types+node@24.13.3",
-    "npm:vite@*": "8.4.6_@types+node@24.13.3_esbuild@0.28.2",
-    "npm:vite@^8.4.6": "8.4.6_@types+node@24.13.3_esbuild@0.28.2",
-    "npm:vitest@*": "4.1.10_@types+node@24.13.3_vite@8.4.6__@types+node@24.13.3__esbuild@0.28.1_esbuild@0.28.1",
-    "npm:vitest@^4.1.10": "4.1.10_@types+node@24.13.3_vite@8.4.6__@types+node@24.13.3__esbuild@0.28.1_esbuild@0.28.1"
+    "npm:vite-plugin-istanbul@^9.0.1": "9.0.1_vite@8.4.6__@types+node@26.6.12_@types+node@26.6.12",
+    "npm:vite@*": "8.4.6_@types+node@26.6.12",
+    "npm:vite@^8.4.6": "8.4.6_@types+node@26.6.12",
+    "npm:vitest@*": "4.1.10_@types+node@26.6.12_vite@8.4.6__@types+node@26.6.12",
+    "npm:vitest@^4.1.10": "4.1.10_@types+node@26.6.12_vite@8.4.6__@types+node@26.6.12"
   },
   "npm": {
     "@axe-core/playwright@4.14.1_playwright-core@1.62.1": {
@@ -183,7 +183,7 @@
         "workerd"
       ]
     },
-    "@cloudflare/vite-plugin@2.2.3_vite@8.4.6__@types+node@24.13.3__esbuild@0.28.2": {
+    "@cloudflare/vite-plugin@2.2.3_vite@8.4.6__@types+node@26.6.12_@types+node@26.6.12": {
       "integrity": "sha512-Xys51p6qK30VVwFZXKW5mr0VTYUvWfpsFJ4sOn5VuzULRAWP1MubExcJAUj1s5UDi5duPaFOpvSOTBokqUvKeQ==",
       "dependencies": [
         "@cloudflare/build-output-utils",
@@ -192,11 +192,11 @@
         "@cloudflare/unenv-preset",
         "miniflare",
         "unenv",
-        "vite@8.4.6_@types+node@24.13.3_esbuild@0.28.2",
+        "vite",
         "ws"
       ]
     },
-    "@cloudflare/vitest-plugin@1.13.2_vitest@4.1.10__@types+node@24.13.3__vite@8.4.6___@types+node@24.13.3___esbuild@0.28.1__esbuild@0.28.1": {
+    "@cloudflare/vitest-plugin@1.13.2_vitest@4.1.10__@types+node@26.6.12__vite@8.4.6___@types+node@26.6.12_@types+node@26.6.12": {
       "integrity": "sha512-KqqFGO0sIscQwqq+IB41zoTu1j2GRAu+8+kl1dSTUQ9kmiTbyQGCre7wsf0eQkAdlY5aZu1mH72ixM448/Giyw==",
       "dependencies": [
         "cjs-module-lexer",
@@ -734,8 +734,8 @@
     "@types/estree@1.0.9": {
       "integrity": "sha512-GhdPgy1el4/ImP05X05Uw4cw2/M93BCUmnEvWZNStlCzEKME4Fkk+YpoA5OiHNQmoS7Cafb8Xa3Pya8m1Qrzeg=="
     },
-    "@types/node@24.13.3": {
-      "integrity": "sha512-Dh8vAsV36ig5wa9OX4pXvMc9D3Veibfw2wix0CUwYODLD8nkj9UsLjASr49nPg+2eKzxhBV+v7L8pXvT4e639Q==",
+    "@types/node@26.6.12": {
+      "integrity": "sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==",
       "dependencies": [
         "undici-types"
       ]
@@ -869,11 +869,11 @@
       "os": ["win32"],
       "cpu": ["x64"]
     },
-    "@vitejs/plugin-react@6.4.0_vite@8.4.6__@types+node@24.13.3__esbuild@0.28.1_@types+node@24.13.3": {
+    "@vitejs/plugin-react@6.4.0_vite@8.4.6__@types+node@26.6.12_@types+node@26.6.12": {
       "integrity": "sha512-U2On1kEbvl6L9okr8m5FMTwYmw/FWRStnoiDDJ0LrQFX7MlwliwaauD8xlBwCRGc+GcqqNdymcKd0fdDpAnbfw==",
       "dependencies": [
         "@rolldown/pluginutils",
-        "vite@8.4.6_@types+node@24.13.3_esbuild@0.28.1"
+        "vite"
       ]
     },
     "@vitest/expect@4.1.10": {
@@ -887,16 +887,16 @@
         "tinyrainbow"
       ]
     },
-    "@vitest/mocker@4.1.10_vite@8.4.6__@types+node@24.13.3__esbuild@0.28.1_@types+node@24.13.3_esbuild@0.28.1": {
+    "@vitest/mocker@4.1.10_vite@8.4.6__@types+node@26.6.12_@types+node@26.6.12": {
       "integrity": "sha512-v0xaezt+DKEmKfaxg133ldzADrwLGd7Ze1MfQQTYfvs8OqZIwbxyxaYURivwV7sWy5fqn3rH5uOrSp07bp44Ow==",
       "dependencies": [
         "@vitest/spy",
         "estree-walker",
         "magic-string",
-        "vite@8.4.6_@types+node@24.13.3_esbuild@0.28.1"
+        "vite"
       ],
       "optionalPeers": [
-        "vite@8.4.6_@types+node@24.13.3_esbuild@0.28.1"
+        "vite"
       ]
     },
     "@vitest/pretty-format@4.1.10": {
@@ -1904,8 +1904,8 @@
       ],
       "bin": true
     },
-    "undici-types@7.18.2": {
-      "integrity": "sha512-AsuCzffGHJybSaRrmr5eHr81mwJU3kjw6M+uprWvCXiNeN9SOGwQ3Jn8jb8m3Z6izVgknn1R0FTCEAP2QrLY/w=="
+    "undici-types@8.9.0": {
+      "integrity": "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="
     },
     "undici@8.13.1": {
       "integrity": "sha512-Kt7EaPjh0s93lJH/PmW3d5rhkcpUa6fS3jqZ7+YGxNd9L7Xy/i827xe4C2uhhq+pJebM4tQOl5AgHmW11G5Skg=="
@@ -1925,7 +1925,7 @@
       ],
       "bin": true
     },
-    "vite-plugin-istanbul@9.0.1_vite@8.4.6__@types+node@24.13.3__esbuild@0.28.1_@types+node@24.13.3": {
+    "vite-plugin-istanbul@9.0.1_vite@8.4.6__@types+node@26.6.12_@types+node@26.6.12": {
       "integrity": "sha512-zgcdcqa4r3urX+xqhMQG2uLR2s6IdklQW+acBEtLw6fvUWhuvXswYqxjHAZZ5HCfHEgRs7RH7qIZCklTLRsKLg==",
       "dependencies": [
         "@babel/generator",
@@ -1936,29 +1936,10 @@
         "picocolors",
         "source-map@0.7.6",
         "test-exclude",
-        "vite@8.4.6_@types+node@24.13.3_esbuild@0.28.1"
+        "vite"
       ]
     },
-    "vite@8.4.6_@types+node@24.13.3_esbuild@0.28.1": {
-      "integrity": "sha512-b1z0zEJbkB03Zew5iB1JBhEDjfukt/W8pSMyfe+nkXt6H5Etws8QMNrupnu2+sbvy8zwHmW7He47DrYXSgpdAw==",
-      "dependencies": [
-        "@types/node",
-        "lightningcss",
-        "picomatch",
-        "postcss",
-        "rolldown",
-        "tinyglobby"
-      ],
-      "optionalDependencies": [
-        "fsevents",
-        "napi-windows-process-start-time"
-      ],
-      "optionalPeers": [
-        "@types/node"
-      ],
-      "bin": true
-    },
-    "vite@8.4.6_@types+node@24.13.3_esbuild@0.28.2": {
+    "vite@8.4.6_@types+node@26.6.12": {
       "integrity": "sha512-b1z0zEJbkB03Zew5iB1JBhEDjfukt/W8pSMyfe+nkXt6H5Etws8QMNrupnu2+sbvy8zwHmW7He47DrYXSgpdAw==",
       "dependencies": [
         "@types/node",
@@ -1979,7 +1960,7 @@
       ],
       "bin": true
     },
-    "vitest@4.1.10_@types+node@24.13.3_vite@8.4.6__@types+node@24.13.3__esbuild@0.28.1_esbuild@0.28.1": {
+    "vitest@4.1.10_@types+node@26.6.12_vite@8.4.6__@types+node@26.6.12": {
       "integrity": "sha512-R9jUTe5S4Qb0HCd4TNqpC7oGcrMssMRGXLW80ubjWsW9VH5GF8y1Y0SFLY9AbqSk6nt0PnOx4H4WNJYZ13GUPw==",
       "dependencies": [
         "@types/node",
@@ -2001,7 +1982,7 @@
         "tinyexec",
         "tinyglobby",
         "tinyrainbow",
-        "vite@8.4.6_@types+node@24.13.3_esbuild@0.28.1",
+        "vite",
         "why-is-node-running"
       ],
       "optionalPeers": [
@@ -2115,7 +2096,7 @@
       "npm:@cloudflare/vite-plugin@^2.2.0",
       "npm:@cloudflare/vitest-plugin@^1.13.2",
       "npm:@playwright/test@^1.66.1",
-      "npm:@types/node@^24.13.3",
+      "npm:@types/node@^26.6.12",
       "npm:@types/qrcode@^1.5.6",
       "npm:@types/react-dom@^19.3.0",
       "npm:@types/react@^19.3.4",
