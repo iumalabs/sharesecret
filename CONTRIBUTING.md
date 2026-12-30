@@ -85,6 +85,20 @@ assuming a regression. A couple of tests are intentionally marked `test.fail()` 
 document known bugs found while writing this suite rather than being disabled outright, and should flip back to plain
 assertions once the underlying issue is fixed.
 
+## Dependency advisories
+
+`deno audit --frozen --level=high` must stay clean. Run `deno audit --frozen` to see the lower severities as well.
+`deno audit --fix` only upgrades direct dependencies; a transitive package needs its entry in `deno.lock` moved to a
+patched version within the range its parents allow.
+
+Known remaining advisories, reviewed 2026-12-30. All are moderate, and none of these packages is part of the Worker or
+the client bundle:
+
+| Package            | Advisories                                                                                                                                         | Pulled in by                                              | Applicability                                                 | Blocker                                                  |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------- |
+| `glob@13.0.7`      | [GHSA-qxr8-q827-836c](https://github.com/advisories/GHSA-qxr8-q827-836c)                                                                           | `nyc`, `test-exclude` (via `nyc`, `vite-plugin-istanbul`) | Coverage runs only; patterns come from this repo's own config | `nyc@18.0.0` and `test-exclude@8.0.0` require `glob@^13` |
+| `minimatch@10.2.6` | [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249), [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4) | `glob@13`, `test-exclude`                                 | Coverage runs only; patterns come from this repo's own config | `test-exclude@8.0.0` requires `minimatch@^10`            |
+
 ## Pull requests
 
 - One focused change per PR. CI (lint, typecheck, test, e2e, build, CodeQL) must be green before merge.
