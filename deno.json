@@ -21,7 +21,7 @@
     "typescript": "npm:typescript@7.1.2",
     "vite": "npm:vite@^8.4.6",
     "vite-plugin-istanbul": "npm:vite-plugin-istanbul@^9.0.1",
-    "vitest": "npm:vitest@^4.1.10"
+    "vitest": "npm:vitest@^5.1.2"
   },
   "tasks": {
     "dev": "node node_modules/vite/bin/vite.js dev --config src/react-app/vite.config.ts --configLoader native",
