@@ -13,7 +13,7 @@
     "npm:@vitejs/plugin-react@^6.3.1": "6.4.0_vite@8.4.6__@types+node@26.6.12_@types+node@26.6.12",
     "npm:cf@*": "1.4.0",
     "npm:cf@^1.4.0": "1.4.0",
-    "npm:hono@^4.13.0": "4.13.0",
+    "npm:hono@^5.0.5": "5.0.7",
     "npm:jsqr@^1.4.0": "1.4.0",
     "npm:nyc@18": "18.0.0",
     "npm:playwright@*": "1.66.1",
@@ -1257,8 +1257,8 @@
         "type-fest"
       ]
     },
-    "hono@4.13.0": {
-      "integrity": "sha512-jhunvfHWxd7J5EFfSgH4xsYJzSe/lfqbUCxiyyeaQasUsXeEHXtzVid+7EOGByc5JnFa23SSFL3Y2RV/z1T+eQ=="
+    "hono@5.0.7": {
+      "integrity": "sha512-YZ0M/t5liB3gN9ik2qzVucEixBVRT/Yv3RL4WrQH+LHD1Bkxk3GKaHJ+eAj+4LtLq+2rA1Ce2tsaO2pNW3e5nQ=="
     },
     "html-escaper@2.0.2": {
       "integrity": "sha512-H2iMtd0I4Mt5eYiapRdIDjp+XzelXQ0tFE4JS7YFwFevXXMmOp9myNrUvCg0D6ws8iqkRPBfKHgbwig1SmlLfg=="
@@ -2102,7 +2102,7 @@
       "npm:@types/react@^19.3.4",
       "npm:@vitejs/plugin-react@^6.3.1",
       "npm:cf@^1.4.0",
-      "npm:hono@^4.13.0",
+      "npm:hono@^5.0.5",
       "npm:jsqr@^1.4.0",
       "npm:nyc@18",
       "npm:qrcode@^1.5.4",
