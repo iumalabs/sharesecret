@@ -10,8 +10,23 @@
  * existing links.
  */
 
+import { MAX_MESSAGE_BYTES } from "../../shared/constants";
+
 const IV_BYTES = 12;
+const GCM_TAG_BYTES = 16;
 const TEXT_TAG = 0x00;
+
+/**
+ * Longest message, in UTF-8 bytes, whose encrypted form still fits the
+ * server's limit. That limit counts characters of unpadded base64url, where
+ * 4 characters carry 3 bytes: IV, format tag, message and GCM tag.
+ */
+export const MAX_PLAINTEXT_BYTES = Math.floor((MAX_MESSAGE_BYTES * 3) / 4) - IV_BYTES - 1 - GCM_TAG_BYTES;
+
+/** Size of a message the way encryptText() will encode it. */
+export function plaintextSize(plaintext: string): number {
+  return new TextEncoder().encode(plaintext).length;
+}
 
 function toBase64Url(bytes: Uint8Array): string {
   let binary = "";
