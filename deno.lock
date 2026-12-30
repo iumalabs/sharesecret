@@ -2,7 +2,7 @@
   "version": "5",
   "specifiers": {
     "npm:@axe-core/playwright@^4.14.1": "4.14.1_playwright-core@1.62.1",
-    "npm:@cloudflare/vite-plugin@^2.2.0": "2.2.3_vite@8.4.6_@types+node@26.6.12",
+    "npm:@cloudflare/vite-plugin@^2.2.3": "2.2.3_vite@8.4.6",
     "npm:@cloudflare/vitest-plugin@*": "1.13.2_vitest@5.1.2_@types+node@26.6.12_vite@8.4.6",
     "npm:@cloudflare/vitest-plugin@^1.13.2": "1.13.2_vitest@5.1.2_@types+node@26.6.12_vite@8.4.6",
     "npm:@playwright/test@^1.66.1": "1.66.1",
@@ -10,7 +10,7 @@
     "npm:@types/qrcode@^1.5.6": "1.5.6",
     "npm:@types/react-dom@^19.3.0": "19.3.0_@types+react@19.3.4",
     "npm:@types/react@^19.3.4": "19.3.4",
-    "npm:@vitejs/plugin-react@^6.3.1": "6.4.0_vite@8.4.6_@types+node@26.6.12",
+    "npm:@vitejs/plugin-react@^6.4.0": "6.4.0_vite@8.4.6",
     "npm:cf@*": "1.4.0",
     "npm:cf@^1.4.0": "1.4.0",
     "npm:hono@^5.0.5": "5.0.7",
@@ -173,17 +173,13 @@
         "workerd"
       ]
     },
-    "@cloudflare/unenv-preset@2.16.2_unenv@2.0.0-rc.24_workerd@1.20261217.1": {
+    "@cloudflare/unenv-preset@2.16.2_unenv@2.0.0-rc.24": {
       "integrity": "sha512-JBP1+Z7ZSNG/d4mRP+y8VC5dka3tZVMLEZRvS+rzQ4DGV1EoxRFQckcJTTkXbHSQiTj0DtNI01Zwb/V2fX0mvQ==",
       "dependencies": [
-        "unenv",
-        "workerd"
-      ],
-      "optionalPeers": [
-        "workerd"
+        "unenv"
       ]
     },
-    "@cloudflare/vite-plugin@2.2.3_vite@8.4.6_@types+node@26.6.12": {
+    "@cloudflare/vite-plugin@2.2.3_vite@8.4.6": {
       "integrity": "sha512-Xys51p6qK30VVwFZXKW5mr0VTYUvWfpsFJ4sOn5VuzULRAWP1MubExcJAUj1s5UDi5duPaFOpvSOTBokqUvKeQ==",
       "dependencies": [
         "@cloudflare/build-output-utils",
@@ -866,7 +862,7 @@
       "os": ["win32"],
       "cpu": ["x64"]
     },
-    "@vitejs/plugin-react@6.4.0_vite@8.4.6_@types+node@26.6.12": {
+    "@vitejs/plugin-react@6.4.0_vite@8.4.6": {
       "integrity": "sha512-U2On1kEbvl6L9okr8m5FMTwYmw/FWRStnoiDDJ0LrQFX7MlwliwaauD8xlBwCRGc+GcqqNdymcKd0fdDpAnbfw==",
       "dependencies": [
         "@rolldown/pluginutils",
@@ -2031,14 +2027,14 @@
   "workspace": {
     "dependencies": [
       "npm:@axe-core/playwright@^4.14.1",
-      "npm:@cloudflare/vite-plugin@^2.2.0",
+      "npm:@cloudflare/vite-plugin@^2.2.3",
       "npm:@cloudflare/vitest-plugin@^1.13.2",
       "npm:@playwright/test@^1.66.1",
       "npm:@types/node@^26.6.12",
       "npm:@types/qrcode@^1.5.6",
       "npm:@types/react-dom@^19.3.0",
       "npm:@types/react@^19.3.4",
-      "npm:@vitejs/plugin-react@^6.3.1",
+      "npm:@vitejs/plugin-react@^6.4.0",
       "npm:cf@^1.4.0",
       "npm:hono@^5.0.5",
       "npm:jsqr@^1.4.0",
