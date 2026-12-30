@@ -39,9 +39,11 @@ export async function exportKey(key: CryptoKey): Promise<string> {
   return toBase64Url(new Uint8Array(raw));
 }
 
-export function importKey(encoded: string): Promise<CryptoKey> {
+// `async` so that characters atob() refuses reject the promise like any other
+// malformed key, instead of throwing synchronously at the caller.
+export async function importKey(encoded: string): Promise<CryptoKey> {
   const raw = fromBase64Url(encoded);
-  return crypto.subtle.importKey("raw", raw as BufferSource, { name: "AES-GCM" }, false, ["decrypt"]);
+  return await crypto.subtle.importKey("raw", raw as BufferSource, { name: "AES-GCM" }, false, ["decrypt"]);
 }
 
 export async function encryptText(key: CryptoKey, plaintext: string): Promise<string> {
