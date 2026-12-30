@@ -78,6 +78,20 @@ test.describe("status checks that fail (GH #83)", () => {
     });
   }
 
+  test("a 404 for one entry doesn't touch the others", async ({ page }) => {
+    const api = await mockApi(page);
+    api.get = (route, id) => id === "missing1" ? fulfill(route, 404) : fulfill(route, 200, { expiresAt: 0 });
+    await seed(page, [entry("missing1"), entry("present1")]);
+    await page.goto("/vault");
+
+    await expect(row(page, "missing1").getByText("No longer available")).toBeVisible();
+    await expect(row(page, "present1").getByText("Live", { exact: true })).toBeVisible();
+    await expect(vaultLink(page, 1)).toBeVisible();
+    const [missing, present] = await stored(page);
+    expect(missing).toMatchObject({ id: "missing1", gone: true });
+    expect(present).not.toHaveProperty("gone");
+  });
+
   test("a 404 is reported neutrally, remembered, and leaves the badge", async ({ page }) => {
     const api = await mockApi(page);
     api.get = (route) => fulfill(route, 404, { error: "Not found" });
@@ -136,6 +150,24 @@ test.describe("revocations that fail (GH #83)", () => {
 
     await expect(row(page, "toolate1").getByText("No longer available")).toBeVisible();
     expect(await stored(page)).toMatchObject([{ id: "toolate1", revoked: false, gone: true }]);
+  });
+
+  test("a secret whose status is unknown can be revoked, and a failure is still reported", async ({ page }) => {
+    const api = await mockApi(page);
+    api.get = (route) => fulfill(route, 503);
+    api.delete = (route) => fulfill(route, 503);
+    await seed(page, [entry("unsure1")]);
+    await page.goto("/vault");
+    const target = row(page, "unsure1");
+    await expect(target.getByText("Status unknown")).toBeVisible();
+
+    await target.getByRole("button", { name: "Revoke" }).click();
+    await expect(target.getByRole("alert")).toHaveText(/Not revoked/);
+    await expect(target.getByText("Status unknown")).toBeVisible();
+
+    api.delete = (route) => fulfill(route, 204);
+    await target.getByRole("button", { name: "Revoke" }).click();
+    await expect(target.getByText("Revoked by you")).toBeVisible();
   });
 
   test("two pending rows don't affect each other", async ({ page }) => {
