@@ -55,7 +55,10 @@ describe("secret create + reveal", () => {
 
     const third = await reveal(id, "00000");
     expect(third.status).toBe(403);
-    expect(await third.json<{ error: string }>()).toMatchObject({ error: expect.stringContaining("destroyed") });
+    expect(await third.json<{ error: string; attemptsRemaining: number }>()).toMatchObject({
+      error: expect.stringContaining("destroyed"),
+      attemptsRemaining: 0,
+    });
 
     // message is gone even with the correct PIN now
     const afterDestroyed = await reveal(id, "12345");
