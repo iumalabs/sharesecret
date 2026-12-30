@@ -1,6 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 5183;
+// The production build, for what the dev server can't show: it doesn't apply
+// public/_headers and needs inline scripts that the real CSP forbids.
+const BUILT_PORT = 5184;
 
 export default defineConfig({
   testDir: ".",
@@ -27,7 +30,12 @@ export default defineConfig({
     {
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
-      testIgnore: /.*\.mobile\.spec\.ts/,
+      testIgnore: /.*\.(mobile|built)\.spec\.ts/,
+    },
+    {
+      name: "built",
+      use: { ...devices["Desktop Chrome"], baseURL: `http://localhost:${BUILT_PORT}` },
+      testMatch: /.*\.built\.spec\.ts/,
     },
     {
       name: "mobile",
@@ -35,14 +43,17 @@ export default defineConfig({
       testMatch: /.*\.mobile\.spec\.ts/,
     },
   ],
-  webServer: {
-    command: `deno task dev --port ${PORT} --strictPort`,
+  webServer: [
+    { command: `deno task dev --port ${PORT} --strictPort`, port: PORT },
+    { command: `deno task build && deno task preview --port ${BUILT_PORT} --strictPort`, port: BUILT_PORT },
+  ].map(({ command, port }) => ({
+    command,
     // deno.json lives at the repo root, one level up from this config.
     cwd: "..",
-    url: `http://localhost:${PORT}/api/v1/ping`,
+    url: `http://localhost:${port}/api/v1/ping`,
     reuseExistingServer: !process.env.CI,
-    timeout: 30_000,
-    stdout: "pipe",
-    stderr: "pipe",
-  },
+    timeout: 60_000,
+    stdout: "pipe" as const,
+    stderr: "pipe" as const,
+  })),
 });

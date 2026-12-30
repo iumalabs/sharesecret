@@ -75,15 +75,16 @@ deno run -A npm:playwright install --with-deps chromium
 deno task test:e2e
 ```
 
-It starts its own dev server on port 5183 (see `e2e/playwright.config.ts`) against your local D1, so run
-`deno task db:migrate:local` first if you haven't. Each test uses a synthetic `CF-Connecting-IP` so tests don't share
-rate-limit buckets with each other (see the comment in `e2e/fixtures.ts`); `e2e/rate-limit.spec.ts` exercises the
-limiters directly and deliberately doesn't pin an exact request-count boundary, since the local rate limiter simulation
-is approximate under load -- under real CPU contention (e.g. running the full suite at high worker concurrency)
-individual rate-limit or timing-sensitive tests can flake; re-running in isolation is the first thing to try before
-assuming a regression. A couple of tests are intentionally marked `test.fail()` with a linked GitHub issue -- they
-document known bugs found while writing this suite rather than being disabled outright, and should flip back to plain
-assertions once the underlying issue is fixed.
+It starts its own dev server on port 5183 and the production build on port 5184 (see `e2e/playwright.config.ts`). Specs
+named `*.built.spec.ts` run against the build, because the dev server applies neither `public/_headers` nor the CSP to
+the HTML. Both servers run against your local D1, so run `deno task db:migrate:local` first if you haven't. Each test
+uses a synthetic `CF-Connecting-IP` so tests don't share rate-limit buckets with each other (see the comment in
+`e2e/fixtures.ts`); `e2e/rate-limit.spec.ts` exercises the limiters directly and deliberately doesn't pin an exact
+request-count boundary, since the local rate limiter simulation is approximate under load -- under real CPU contention
+(e.g. running the full suite at high worker concurrency) individual rate-limit or timing-sensitive tests can flake;
+re-running in isolation is the first thing to try before assuming a regression. A couple of tests are intentionally
+marked `test.fail()` with a linked GitHub issue -- they document known bugs found while writing this suite rather than
+being disabled outright, and should flip back to plain assertions once the underlying issue is fixed.
 
 ## Pull requests
 
