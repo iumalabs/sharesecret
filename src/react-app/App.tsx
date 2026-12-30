@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useSyncExternalStore } from "react";
 import CreatePage from "./pages/CreatePage";
 import HowItWorksPage from "./pages/HowItWorksPage";
 import RevealPage from "./pages/RevealPage";
 import VaultPage from "./pages/VaultPage";
 import Logo from "./components/Logo";
 import GridBackground from "./components/GridBackground";
-import { countLikelyLive, listVaultEntries } from "./lib/vault";
+import { countLikelyLive, listVaultEntries, subscribeVault } from "./lib/vault";
 
 function useRoute() {
   const path = window.location.pathname;
@@ -16,9 +16,11 @@ function useRoute() {
   return { page: "create" as const };
 }
 
+const readLiveCount = () => countLikelyLive(listVaultEntries());
+
 function App() {
   const route = useRoute();
-  const [liveCount] = useState(() => countLikelyLive(listVaultEntries()));
+  const liveCount = useSyncExternalStore(subscribeVault, readLiveCount);
 
   return (
     <>
