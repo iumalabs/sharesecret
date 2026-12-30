@@ -357,6 +357,12 @@ textarea {
   letter-spacing: 0.2em;
 }
 
+.field-hint {
+  margin: 9px 0 0;
+  font-size: 11px;
+  color: var(--dim);
+}
+
 /* -- preset / choice buttons ------------------------------------------ */
 
 .choice-row {
