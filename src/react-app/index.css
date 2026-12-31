@@ -955,6 +955,17 @@ main {
   margin-top: 16px;
 }
 
+.vault-cleanup h2 {
+  font-size: 15px;
+}
+
+.vault-cleanup p {
+  margin: 9px 0 0;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--dim);
+}
+
 .vault-item {
   margin-top: 0;
 }
@@ -993,10 +1004,6 @@ main {
 .status-pill--live {
   color: var(--accent);
   border-color: var(--accent);
-}
-
-.status-pill--read {
-  color: var(--dim);
 }
 
 .status-pill--expired,
