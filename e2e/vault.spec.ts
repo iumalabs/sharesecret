@@ -2,12 +2,12 @@ import { expect, gotoFresh, test } from "./fixtures";
 
 // Vault (added in #31) is a local-only, browser-side history of secrets
 // created in this tab -- src/react-app/lib/vault.ts stores only
-// { id, createdAt, expiresAt, revoked } in localStorage, deliberately never
+// { id, createdAt, expiresAt, revoked, gone } in localStorage, deliberately never
 // the plaintext or decryption key. Each test here gets a fresh browser
 // context (Playwright default), so localStorage -- and therefore the
 // Vault -- starts empty every time.
 
-// VaultPage's Live/Read status isn't known synchronously -- it comes from a
+// VaultPage's Live/unavailable status isn't known synchronously -- it comes from a
 // real GET /api/v1/message/:id round trip per entry (see the mount effect
 // in VaultPage.tsx), so it starts as "Checking…" and flips once that
 // resolves. The default 5s assertion timeout was observed to be too tight
@@ -55,10 +55,7 @@ test.describe("Vault: entries", () => {
     await expect(counts.getByText("Live")).toBeVisible();
   });
 
-  test("nav badge shows the live count on the next page load after creating a secret", async ({ page, createSecret }) => {
-    // The badge count is computed once at mount (not reactive within the
-    // same page session -- see App.tsx's useState initializer), so it only
-    // reflects a secret created *before* this particular load.
+  test("nav badge still shows the live count on the next page load", async ({ page, createSecret }) => {
     await createSecret();
     await page.goto("/");
     await expect(page.getByRole("link", { name: "Vault 1" })).toBeVisible();
@@ -84,7 +81,7 @@ test.describe("Vault: revoke", () => {
     await expect(page.getByRole("heading", { name: "Secret not found" })).toBeVisible();
   });
 
-  test("a secret already read elsewhere shows as Read, not Live, and can't be revoked", async ({ page, createSecret }) => {
+  test("a secret already read elsewhere shows as no longer available, not Live, and can't be revoked", async ({ page, createSecret }) => {
     const { id, link, pin } = await createSecret("read-before-vault-check probe");
 
     // Read it through the normal reveal flow first.
@@ -95,7 +92,7 @@ test.describe("Vault: revoke", () => {
 
     await page.goto("/vault");
     const row = page.locator(".vault-item", { hasText: id });
-    await expect(row.getByText("Read", { exact: true })).toBeVisible({ timeout: STATUS_TIMEOUT });
+    await expect(row.getByText("No longer available", { exact: true })).toBeVisible({ timeout: STATUS_TIMEOUT });
     await expect(row.getByRole("button", { name: "Revoke" })).toHaveCount(0);
   });
 
@@ -137,7 +134,7 @@ test.describe("Vault: storage edge cases", () => {
 
     const row = page.locator(".vault-item", { hasText: "expiredentry1" });
     // No STATUS_TIMEOUT wait needed -- expired is computed synchronously from
-    // the stored timestamp, unlike Live/Read which need a server round trip.
+    // the stored timestamp, unlike Live/unavailable which need a server round trip.
     await expect(row.getByText("Expired", { exact: true })).toBeVisible();
     await expect(row.getByRole("button", { name: "Revoke" })).toHaveCount(0);
   });
@@ -183,7 +180,7 @@ test.describe("Vault: storage edge cases", () => {
 });
 
 test.describe("Vault: no 'Open' affordance (GH #42)", () => {
-  // #42: VaultEntry only ever stores { id, createdAt, expiresAt, revoked }
+  // #42: VaultEntry only ever stores { id, createdAt, expiresAt, revoked, gone }
   // (see lib/vault.ts) -- the decryption key deliberately never enters
   // localStorage, so there is no key anywhere to build a working
   // /s/:id#key link from Vault data alone, for any entry, ever. Fixed by
