@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.1.1](https://github.com/iumalabs/sharesecret/compare/v1.1.0...v1.1.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* check the real message size limit and keep an early expiry choice ([#107](https://github.com/iumalabs/sharesecret/issues/107)) ([9f7adca](https://github.com/iumalabs/sharesecret/commit/9f7adca0fe1d294b5f8d1b8495ea9503507afe9d))
+* explain how to copy by hand when the clipboard is unavailable ([#108](https://github.com/iumalabs/sharesecret/issues/108)) ([ca6481f](https://github.com/iumalabs/sharesecret/commit/ca6481f58c77c7e1433be04ce4280651fab798f2))
+* make the Vault reliable and let visitors clean it up ([#109](https://github.com/iumalabs/sharesecret/issues/109)) ([c65e90a](https://github.com/iumalabs/sharesecret/commit/c65e90a4ff74d4e762e43dc7ea63110d30f19267))
+* send security headers with the HTML and static files ([#106](https://github.com/iumalabs/sharesecret/issues/106)) ([3396bd0](https://github.com/iumalabs/sharesecret/commit/3396bd0cab37606eb218f6fe9c5660ab2f551e12))
+* tell temporary reveal failures apart and recover incomplete links ([#103](https://github.com/iumalabs/sharesecret/issues/103)) ([47f2ee5](https://github.com/iumalabs/sharesecret/commit/47f2ee5b662031aec2e24b99548165308eda73ae))
+
 ## [1.1.0](https://github.com/iumalabs/sharesecret/compare/v1.0.0...v1.1.0) (2026-08-12)
 
 
