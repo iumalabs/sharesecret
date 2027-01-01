@@ -154,10 +154,52 @@ describe("reveal validation", () => {
   });
 });
 
-describe("security headers", () => {
-  it("are present on every response", async () => {
-    const res = await SELF.fetch(`${BASE}/ping`);
+// Only what the Worker itself answers. The HTML and static files don't pass
+// through it in production, see e2e/headers.built.spec.ts for those.
+describe("API response headers", () => {
+  const headers = { "Content-Type": "application/json", "CF-Connecting-IP": "10.4.4.1" };
+  const post = (path: string, body: unknown) =>
+    SELF.fetch(`${BASE}${path}`, { method: "POST", headers, body: JSON.stringify(body) });
+
+  function expectProtected(res: Response) {
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
     expect(res.headers.get("X-Frame-Options")).toBe("DENY");
+    expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(res.headers.get("Referrer-Policy")).toBe("strict-origin-when-cross-origin");
     expect(res.headers.get("Content-Security-Policy")).toContain("default-src 'self'");
+  }
+
+  it("protect create, check, wrong PIN, reveal and revoke", async () => {
+    const created = await post("/message", { data: "aGVsbG8", pin: "12345", expireSeconds: 3600 });
+    expect(created.status).toBe(201);
+    expectProtected(created);
+    const { id } = await created.json<{ id: string }>();
+
+    const checked = await SELF.fetch(`${BASE}/message/${id}`, { headers });
+    expect(checked.status).toBe(200);
+    expectProtected(checked);
+
+    const wrong = await post(`/message/${id}/reveal`, { pin: "00000" });
+    expect(wrong.status).toBe(403);
+    expectProtected(wrong);
+
+    const revealed = await post(`/message/${id}/reveal`, { pin: "12345" });
+    expect(revealed.status).toBe(200);
+    expectProtected(revealed);
+
+    const revoked = await SELF.fetch(`${BASE}/message/${id}`, { method: "DELETE", headers });
+    expect(revoked.status).toBe(404);
+    expectProtected(revoked);
+  });
+
+  it("protect validation errors and throttled requests", async () => {
+    const invalid = await post("/message", {});
+    expect(invalid.status).toBe(400);
+    expectProtected(invalid);
+
+    let last = invalid;
+    for (let i = 0; i < 25; i++) last = await post("/message", {});
+    expect(last.status).toBe(429);
+    expectProtected(last);
   });
 });

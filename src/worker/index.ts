@@ -1,12 +1,22 @@
 import { Hono } from "hono";
 import { D1Store } from "./lib/store";
-import { securityHeaders } from "./middleware/security-headers";
+import { noStore, securityHeaders } from "./middleware/security-headers";
 import api from "./routes/api";
 
 const app = new Hono<{ Bindings: Env }>();
 
 app.use("*", securityHeaders);
+app.use("/api/*", noStore);
 app.route("/api/v1", api);
+
+// Existing assets never get here. For a missing one the SPA fallback would
+// answer with index.html, which public/_headers would let browsers keep for a
+// year under the script's name -- e.g. a tab from before a deployment.
+app.get("/assets/*", async (c) => {
+  const res = await c.env.ASSETS.fetch(c.req.raw);
+  if (!res.headers.get("Content-Type")?.startsWith("text/html")) return res;
+  return c.text("Not found", 404, { "Cache-Control": "no-store" });
+});
 
 // Client-side routed SPA (e.g. /s/:id) -- serve the app shell for anything
 // that isn't an API route or a real static file, so the browser router can
