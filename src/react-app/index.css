@@ -343,6 +343,10 @@ textarea {
   pointer-events: none;
 }
 
+.field-counter .over-limit {
+  color: var(--danger);
+}
+
 .field-wrap.bare {
   background: rgba(0, 0, 0, 0.35);
 }

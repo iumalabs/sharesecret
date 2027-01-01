@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createMessage, getParams, type Params } from "../lib/api";
-import { encryptText, exportKey, generateKey } from "../lib/crypto";
+import { encryptText, exportKey, generateKey, MAX_PLAINTEXT_BYTES, plaintextSize } from "../lib/crypto";
 import CopyButton from "../components/CopyButton";
 import QrCode from "../components/QrCode";
 import { addVaultEntry } from "../lib/vault";
@@ -12,7 +12,15 @@ const EXPIRY_PRESETS = [
   { label: "24 hours", seconds: 24 * 60 * 60 },
 ];
 
-const MAX_MESSAGE_CHARS = 40_000;
+// The remaining capacity only matters once a message gets anywhere near it.
+const SHOW_CAPACITY_FROM = MAX_PLAINTEXT_BYTES * 0.8;
+
+function capacityText(bytes: number): string | null {
+  if (bytes < SHOW_CAPACITY_FROM) return null;
+  const left = MAX_PLAINTEXT_BYTES - bytes;
+  const amount = `${Math.abs(left).toLocaleString("en")} byte${Math.abs(left) === 1 ? "" : "s"}`;
+  return left >= 0 ? `${amount} left` : `${amount} over the limit`;
+}
 
 function generatePin(size: number): string {
   const digits = new Uint32Array(size);
@@ -28,23 +36,26 @@ interface CreatedSecret {
 export default function CreatePage() {
   const [params, setParams] = useState<Params | null>(null);
   const [message, setMessage] = useState("");
-  const [expireSeconds, setExpireSeconds] = useState(EXPIRY_PRESETS[1].seconds);
+  // null until the visitor picks one, so the server's default can arrive late
+  // without replacing a choice that was already made.
+  const [chosenExpiry, setChosenExpiry] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CreatedSecret | null>(null);
 
   useEffect(() => {
     getParams()
-      .then((p) => {
-        setParams(p);
-        setExpireSeconds(p.defaultExpireSeconds);
-      })
+      .then(setParams)
       .catch(() => setError("Couldn't reach the server. Please reload the page."));
   }, []);
 
+  const expireSeconds = chosenExpiry ?? params?.defaultExpireSeconds ?? EXPIRY_PRESETS[1].seconds;
+  const messageBytes = plaintextSize(message);
+  const tooLong = messageBytes > MAX_PLAINTEXT_BYTES;
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!message.trim() || !params) return;
+    if (!message.trim() || !params || tooLong) return;
 
     setSubmitting(true);
     setError(null);
@@ -103,15 +114,22 @@ export default function CreatePage() {
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             required
-            maxLength={MAX_MESSAGE_CHARS}
+            aria-invalid={tooLong}
             placeholder="Type the thing you shouldn't send over chat…"
             spellCheck={false}
             aria-label="Secret message"
           />
           <div className="field-counter">
             <span>{message.length} chars</span>
+            <span className={tooLong ? "over-limit" : undefined}>{capacityText(messageBytes)}</span>
           </div>
         </div>
+        {tooLong && (
+          <p role="alert" className="error">
+            This message is too long to send. Shorten it or split it into several secrets. Emoji and non-Latin letters
+            take up more room than Latin ones.
+          </p>
+        )}
 
         <div className="card-label">
           <span>Self-destruct after</span>
@@ -124,7 +142,7 @@ export default function CreatePage() {
               type="button"
               className="choice"
               aria-pressed={p.seconds === expireSeconds}
-              onClick={() => setExpireSeconds(p.seconds)}
+              onClick={() => setChosenExpiry(p.seconds)}
             >
               {p.label}
             </button>
@@ -137,7 +155,7 @@ export default function CreatePage() {
           </p>
         )}
 
-        <button type="submit" className="btn-primary" disabled={submitting || !params || !message.trim()}>
+        <button type="submit" className="btn-primary" disabled={submitting || !params || !message.trim() || tooLong}>
           {submitting ? "Encrypting…" : "Encrypt & get link"}
         </button>
         <div className="foot-note">Key derived locally · never transmitted</div>

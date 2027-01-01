@@ -1,5 +1,6 @@
+import { type Page } from "@playwright/test";
 import { expect, parseLink, test } from "./fixtures";
-import { MAX_MESSAGE_BYTES, PIN_SIZE } from "../src/shared/constants";
+import { DEFAULT_EXPIRE_SECONDS, MAX_MESSAGE_BYTES, PIN_SIZE } from "../src/shared/constants";
 
 test.describe("compose / create secret", () => {
   test("shows the homepage hero and empty form", async ({ page }) => {
@@ -82,15 +83,6 @@ test.describe("compose / create secret", () => {
     // collide by chance -- only the id/key are guaranteed unique per secret.
   });
 
-  test("rejects a message over the max length at the input level", async ({ page }) => {
-    await page.goto("/");
-    const textarea = page.getByPlaceholder("Type the thing you shouldn't send over chat…");
-    await expect(textarea).toHaveAttribute("maxlength", "40000");
-    // MAX_MESSAGE_BYTES caps the *encrypted, base64url-encoded* payload server-side;
-    // the textarea's maxlength is a separate, more conservative client-side guard.
-    expect(MAX_MESSAGE_BYTES).toBeGreaterThan(0);
-  });
-
   test("'Copy link' flips to the default '✓ Copied' label, then reverts after its timeout", async ({ page, createSecret }) => {
     await page.clock.install();
     await createSecret();
@@ -102,6 +94,103 @@ test.describe("compose / create secret", () => {
     await page.clock.fastForward(1_601);
     await expect(page.getByRole("button", { name: "Copy link" })).toBeVisible();
     await expect(page.getByRole("button", { name: "✓ Copied" })).toHaveCount(0);
+  });
+});
+
+test.describe("message size limit (GH #86)", () => {
+  // IV (12) + format tag (1) + GCM tag (16) are encrypted along with the text,
+  // and 3 bytes become 4 characters. Spelled out here rather than imported, so
+  // that a mistake in the client's own constant can't hide itself.
+  const LIMIT = (MAX_MESSAGE_BYTES * 3) / 4 - 29;
+  const fits = (char: string) => {
+    const size = new TextEncoder().encode(char).length;
+    return char.repeat(Math.floor(LIMIT / size)) + "a".repeat(LIMIT % size);
+  };
+
+  for (const [name, char] of [["ASCII", "a"], ["Cyrillic", "я"], ["emoji", "🔑"]]) {
+    test(`${name}: the largest message is accepted by the server, one byte more never leaves the page`, async ({ page }) => {
+      let posts = 0;
+      page.on("request", (req) => {
+        if (req.method() === "POST") posts++;
+      });
+      await page.goto("/");
+      const textarea = page.getByRole("textbox", { name: "Secret message" });
+      const submit = page.getByRole("button", { name: "Encrypt & get link" });
+
+      const tooLong = fits(char) + "a";
+      await textarea.fill(tooLong);
+      await expect(page.getByRole("alert")).toContainText("too long to send");
+      await expect(page.getByText("1 byte over the limit")).toBeVisible();
+      await expect(submit).toBeDisabled();
+      await page.locator("form.card").evaluate((form: HTMLFormElement) => form.requestSubmit());
+      await expect(textarea).toHaveValue(tooLong);
+      await expect(textarea).toBeEditable();
+      expect(posts).toBe(0);
+
+      await textarea.fill(fits(char));
+      await expect(page.getByRole("alert")).toHaveCount(0);
+      await expect(page.getByText("0 bytes left")).toBeVisible();
+      const response = page.waitForResponse((res) => res.request().method() === "POST");
+      await submit.click();
+      expect((await response).status()).toBe(201);
+      expect((await response).request().postDataJSON().data).toHaveLength(MAX_MESSAGE_BYTES);
+      await expect(page.getByText("Your secret is now a stranger to us.")).toBeVisible();
+    });
+  }
+
+  test("a short message doesn't show the remaining capacity", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("textbox", { name: "Secret message" }).fill("short");
+    await expect(page.getByText("5 chars")).toBeVisible();
+    await expect(page.getByText(/bytes left/)).toHaveCount(0);
+  });
+});
+
+test.describe("expiry while the configuration is still loading (GH #93)", () => {
+  // The default differs from the client's own fallback, so that applying it is visible.
+  const LATE_DEFAULT = 6 * 60 * 60;
+
+  async function delayParams(page: Page): Promise<() => void> {
+    let release = () => {};
+    const held = new Promise<void>((resolve) => release = resolve);
+    await page.route("**/api/v1/params", async (route) => {
+      await held;
+      const response = await route.fetch();
+      await route.fulfill({ response, json: { ...await response.json(), defaultExpireSeconds: LATE_DEFAULT } });
+    });
+    return release;
+  }
+
+  async function submittedExpiry(page: Page): Promise<number> {
+    const request = page.waitForRequest((req) => req.method() === "POST");
+    // Only becomes enabled once the configuration has arrived.
+    await page.getByRole("button", { name: "Encrypt & get link" }).click();
+    return (await request).postDataJSON().expireSeconds;
+  }
+
+  test("a preset chosen early survives and is what gets sent", async ({ page }) => {
+    const release = await delayParams(page);
+    await page.goto("/");
+    const chosen = page.getByRole("button", { name: "15 min" });
+    await chosen.click();
+    await page.getByRole("textbox", { name: "Secret message" }).fill("expiry probe");
+    release();
+
+    await expect(page.getByRole("button", { name: "Encrypt & get link" })).toBeEnabled();
+    await expect(chosen).toHaveAttribute("aria-pressed", "true");
+    expect(await submittedExpiry(page)).toBe(15 * 60);
+  });
+
+  test("without a choice the server's default is shown and sent", async ({ page }) => {
+    expect(LATE_DEFAULT).not.toBe(DEFAULT_EXPIRE_SECONDS);
+    const release = await delayParams(page);
+    await page.goto("/");
+    await page.getByRole("textbox", { name: "Secret message" }).fill("expiry probe");
+    await expect(page.getByRole("button", { name: "1 hour" })).toHaveAttribute("aria-pressed", "true");
+    release();
+
+    await expect(page.getByRole("button", { name: "6 hours" })).toHaveAttribute("aria-pressed", "true");
+    expect(await submittedExpiry(page)).toBe(LATE_DEFAULT);
   });
 });
 
